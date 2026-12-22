@@ -1018,26 +1018,33 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
   }
 
   if (consultForm) {
-    // Sob input/select-ke required kore din (jate faka submit na hoy)
-    consultForm.querySelectorAll('input[type="text"], input[type="email"], select').forEach((el) => {
+    const textInputs = consultForm.querySelectorAll('input[type="text"]');
+    const emailInput = consultForm.querySelector('input[type="email"]');
+    const selectInput = consultForm.querySelector('select');
+
+    [...textInputs, emailInput, selectInput].filter(Boolean).forEach((el) => {
       el.required = true;
     });
 
     consultForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
+      // Native browser validation (Name, Work email, Company, Timeline)
+      if (!consultForm.reportValidity()) {
+        return;
+      }
+
       const fd = new FormData(consultForm);
-      const name = (fd.get('name') || consultForm.querySelector('input[type="text"]')?.value || '').trim();
-      const email = (fd.get('email') || consultForm.querySelector('input[type="email"]')?.value || '').trim();
-      const company = (fd.get('company') || '').trim();
+      const name = (fd.get('name') || textInputs[0]?.value || '').trim();
+      const company = (fd.get('company') || textInputs[1]?.value || '').trim();
+      const email = (fd.get('email') || emailInput?.value || '').trim();
+      const timeline = (fd.get('timeline') || selectInput?.value || '').trim();
       const services = Array.from(consultForm.querySelectorAll('input[type="checkbox"]:checked'))
         .map((el) => el.value || el.parentElement?.textContent?.trim())
         .filter(Boolean);
-      const timeline = (consultForm.querySelector('select')?.value || '').trim();
 
-      // Faka ba incomplete hole ekhanei block (email jabe na)
-      if (!name || !email || !company || services.length === 0 || !timeline) {
-        alert('Sob fields ar অন্তত ekta service select korun.');
+      if (!name || !email || !company || !timeline || services.length === 0) {
+        alert('Please fill out all fields and select at least one service.');
         return;
       }
 
@@ -1071,10 +1078,10 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
           consultForm.reset();
           closeConsultModal();
         } else {
-          alert('Pathano jayni, abar try korun.');
+          alert('Failed to send. Please try again.');
         }
       } catch {
-        alert('Network error, abar try korun.');
+        alert('Network error. Please try again.');
       } finally {
         if (btn) {
           btn.disabled = false;
