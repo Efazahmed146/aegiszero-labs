@@ -1002,5 +1002,60 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
 });
 })();
 </script>
+  <script>
+  const consultModal = document.querySelector('dialog, [id*="consult"], [class*="modal"]');
+  const consultForm = consultModal ? consultModal.querySelector('form') : document.querySelector('form');
+
+  if (consultForm) {
+    consultForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const btn = consultForm.querySelector('button[type="submit"], button');
+      const oldText = btn ? btn.textContent : 'SEND REQUEST';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'SENDING...';
+      }
+
+      const fd = new FormData(consultForm);
+      const services = Array.from(consultForm.querySelectorAll('input[type="checkbox"]:checked'))
+        .map((el) => el.value || el.parentElement?.textContent?.trim())
+        .filter(Boolean);
+
+      const payload = {
+        access_key: 'aa034904-727f-439d-ae31-157db6d03a27',
+        subject: 'New Consultation Request - AegisZero Labs',
+        name: fd.get('name') || consultForm.querySelector('input[type="text"]')?.value || '',
+        email: fd.get('email') || consultForm.querySelector('input[type="email"]')?.value || '',
+        company: fd.get('company') || '',
+        services: services.join(', '),
+        timeline: consultForm.querySelector('select')?.value || ''
+      };
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          alert('Request sent! Apnar email check korun.');
+          consultForm.reset();
+        } else {
+          alert('Pathano jayni, abar try korun.');
+        }
+      } catch {
+        alert('Network error, abar try korun.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = oldText;
+        }
+      }
+    });
+  }
+</script>
 </body>
 </html>
