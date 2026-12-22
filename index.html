@@ -1051,15 +1051,15 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
         const data = await res.json();
 
         if (res.ok && data.success) {
-          alert('Request sent!');
+          alert('Request sent! Please check your email.');
           consultForm.reset();
         } else {
           console.error('Web3Forms error:', data);
-          alert(data.message || 'Couldn't send, Try again later.');
+          alert(data.message || 'Could not send request. Please try again.');
         }
       } catch (err) {
         console.error('Submit failed:', err);
-        alert('Network error, Please try again later.');
+        alert('Network error. Please try again.');
       } finally {
         if (btn) {
           btn.disabled = false;
