@@ -1003,10 +1003,16 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
 })();
 </script>
   <script>
-  const consultModal = document.querySelector('dialog, [id*="consult"], [class*="modal"]');
-  const consultForm = consultModal ? consultModal.querySelector('form') : document.querySelector('form');
+  document.addEventListener('DOMContentLoaded', () => {
+    const consultForm =
+      document.querySelector('#consultModal form, [id*="consult"] form, dialog form') ||
+      document.querySelector('form');
 
-  if (consultForm) {
+    if (!consultForm) {
+      console.warn('Consult form not found.');
+      return;
+    }
+
     consultForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
@@ -1019,34 +1025,40 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
 
       const fd = new FormData(consultForm);
       const services = Array.from(consultForm.querySelectorAll('input[type="checkbox"]:checked'))
-        .map((el) => el.value || el.parentElement?.textContent?.trim())
+        .map((el) => el.value || el.closest('label')?.textContent?.trim())
         .filter(Boolean);
 
       const payload = {
         access_key: 'aa034904-727f-439d-ae31-157db6d03a27',
         subject: 'New Consultation Request - AegisZero Labs',
-        name: fd.get('name') || consultForm.querySelector('input[type="text"]')?.value || '',
-        email: fd.get('email') || consultForm.querySelector('input[type="email"]')?.value || '',
-        company: fd.get('company') || '',
+        name: String(fd.get('name') || '').trim(),
+        email: String(fd.get('email') || '').trim(),
+        company: String(fd.get('company') || '').trim(),
         services: services.join(', '),
-        timeline: consultForm.querySelector('select')?.value || ''
+        timeline: String(fd.get('timeline') || consultForm.querySelector('select')?.value || '').trim()
       };
 
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
           body: JSON.stringify(payload)
         });
+
         const data = await res.json();
 
-        if (data.success) {
+        if (res.ok && data.success) {
           alert('Request sent! Apnar email check korun.');
           consultForm.reset();
         } else {
-          alert('Pathano jayni, abar try korun.');
+          console.error('Web3Forms error:', data);
+          alert(data.message || 'Pathano jayni, abar try korun.');
         }
-      } catch {
+      } catch (err) {
+        console.error('Submit failed:', err);
         alert('Network error, abar try korun.');
       } finally {
         if (btn) {
@@ -1055,7 +1067,7 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
         }
       }
     });
-  }
+  });
 </script>
 </body>
 </html>
