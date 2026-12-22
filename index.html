@@ -1051,15 +1051,15 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
         const data = await res.json();
 
         if (res.ok && data.success) {
-          alert('Request sent! Apnar email check korun.');
+          alert('Request sent!');
           consultForm.reset();
         } else {
           console.error('Web3Forms error:', data);
-          alert(data.message || 'Pathano jayni, abar try korun.');
+          alert(data.message || 'Couldn't send, Try again later.');
         }
       } catch (err) {
         console.error('Submit failed:', err);
-        alert('Network error, abar try korun.');
+        alert('Network error, Please try again later.');
       } finally {
         if (btn) {
           btn.disabled = false;
