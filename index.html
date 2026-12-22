@@ -1006,47 +1006,9 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
   const consultModal = document.querySelector('dialog, [id*="consult"], [class*="modal"]');
   const consultForm = consultModal ? consultModal.querySelector('form') : document.querySelector('form');
 
-  function closeConsultModal() {
-    if (!consultModal) return;
-    if (typeof consultModal.close === 'function' && consultModal.open) {
-      consultModal.close();
-    }
-    consultModal.hidden = true;
-    consultModal.classList.remove('open', 'active', 'show');
-    consultModal.removeAttribute('open');
-    document.body.style.overflow = '';
-  }
-
   if (consultForm) {
-    const textInputs = consultForm.querySelectorAll('input[type="text"]');
-    const emailInput = consultForm.querySelector('input[type="email"]');
-    const selectInput = consultForm.querySelector('select');
-
-    [...textInputs, emailInput, selectInput].filter(Boolean).forEach((el) => {
-      el.required = true;
-    });
-
     consultForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-
-      // Native browser validation (Name, Work email, Company, Timeline)
-      if (!consultForm.reportValidity()) {
-        return;
-      }
-
-      const fd = new FormData(consultForm);
-      const name = (fd.get('name') || textInputs[0]?.value || '').trim();
-      const company = (fd.get('company') || textInputs[1]?.value || '').trim();
-      const email = (fd.get('email') || emailInput?.value || '').trim();
-      const timeline = (fd.get('timeline') || selectInput?.value || '').trim();
-      const services = Array.from(consultForm.querySelectorAll('input[type="checkbox"]:checked'))
-        .map((el) => el.value || el.parentElement?.textContent?.trim())
-        .filter(Boolean);
-
-      if (!name || !email || !company || !timeline || services.length === 0) {
-        alert('Please fill out all fields and select at least one service.');
-        return;
-      }
 
       const btn = consultForm.querySelector('button[type="submit"], button');
       const oldText = btn ? btn.textContent : 'SEND REQUEST';
@@ -1055,33 +1017,37 @@ el.addEventListener('pointerleave',()=>el.style.transform='');
         btn.textContent = 'SENDING...';
       }
 
+      const fd = new FormData(consultForm);
+      const services = Array.from(consultForm.querySelectorAll('input[type="checkbox"]:checked'))
+        .map((el) => el.value || el.parentElement?.textContent?.trim())
+        .filter(Boolean);
+
       const payload = {
         access_key: 'aa034904-727f-439d-ae31-157db6d03a27',
         subject: 'New Consultation Request - AegisZero Labs',
-        name,
-        email,
-        company,
+        name: fd.get('name') || consultForm.querySelector('input[type="text"]')?.value || '',
+        email: fd.get('email') || consultForm.querySelector('input[type="email"]')?.value || '',
+        company: fd.get('company') || '',
         services: services.join(', '),
-        timeline,
+        timeline: consultForm.querySelector('select')?.value || ''
       };
 
       try {
         const res = await fetch('https://api.web3forms.com/submit', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
 
         if (data.success) {
-          alert('Request sent!');
+          alert('Request sent! Apnar email check korun.');
           consultForm.reset();
-          closeConsultModal();
         } else {
-          alert('Failed to send. Please try again.');
+          alert('Pathano jayni, abar try korun.');
         }
       } catch {
-        alert('Network error. Please try again.');
+        alert('Network error, abar try korun.');
       } finally {
         if (btn) {
           btn.disabled = false;
